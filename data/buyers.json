@@ -1,0 +1,23 @@
+{
+  "note": "Real straw buyers in or near the demo window. Capacities are design figures from public reports, not current operating rates.",
+  "buyers": [
+    {
+      "id": "verbio-bhutal-kalan",
+      "name": "Verbio CBG plant",
+      "kind": "cbg",
+      "village": "Bhutal Kalan",
+      "state": "PB",
+      "lon": 75.8746,
+      "lat": 29.9074,
+      "designTonnesPerDay": 300,
+      "designTonnesPerYear": 100000,
+      "commissioned": "2022",
+      "locationNote": "Village centre from OpenStreetMap/Nominatim; the plant sits in this village, exact gate not geocoded.",
+      "sources": [
+        "https://www.tribuneindia.com/news/indias-biggest-bio-energy-plant-begins-ops-tomorrow-in-lehragaga-441962",
+        "https://renewablewatch.in/2024/01/30/taking-action-cbg-helps-address-the-issue-of-stubble-burning-in-punjab/",
+        "https://www.downtoearth.org.in/news/energy/clean-push-why-compressed-biogas-has-an-edge-over-cng-74874"
+      ]
+    }
+  ]
+}
