@@ -6,7 +6,7 @@ dist
 .env.*.local
 *.log
 coverage
-shots/tmp
+shots
 
 .env*
 !.env.example
