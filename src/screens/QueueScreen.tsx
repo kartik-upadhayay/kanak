@@ -10,15 +10,13 @@ import { Segmented } from "../ui/Segmented.tsx";
 import { SeasonClock } from "../ui/SeasonClock.tsx";
 import { PhonePanel } from "../ui/PhonePanel.tsx";
 
-type Filter = "all" | "unbooked" | "booked";
-
 export function QueueScreen({ sim }: { sim: Sim }) {
   const t = useT();
   const nav = useNavigate();
   const { search } = useLocation();
   const [p, set] = useAppParams();
-  const [filter, setFilter] = useState<Filter>("unbooked");
-  const [q, setQ] = useState("");
+  const filter = p.qf;
+  const q = p.q;
   const [shown, setShown] = useState(50);
   const { world } = sim;
   const season = p.policy === "kanak" ? sim.kanak : sim.statusQuo;
@@ -54,7 +52,7 @@ export function QueueScreen({ sim }: { sim: Sim }) {
             label={t("q.status")}
             value={filter}
             onChange={(v) => {
-              setFilter(v);
+              set({ qf: v });
               setShown(50);
             }}
             options={[
@@ -65,7 +63,7 @@ export function QueueScreen({ sim }: { sim: Sim }) {
           />
           <label className="field field--inline">
             <span>{t("q.search")}</span>
-            <input value={q} onChange={(e) => setQ(e.target.value)} type="search" />
+            <input value={q} onChange={(e) => set({ q: e.target.value })} type="search" />
           </label>
         </div>
         <div className="sheet">

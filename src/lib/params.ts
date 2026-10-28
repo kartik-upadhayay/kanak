@@ -15,6 +15,9 @@ export interface AppParams {
   farm: number | null;
   chat: number | null;
   chc: number | null;
+  /** Queue filter and search, so a filtered list can be shared and the back button restores it. */
+  qf: "all" | "unbooked" | "booked";
+  q: string;
 }
 
 export function useAppParams(): [AppParams, (patch: Partial<AppParams>) => void] {
@@ -27,6 +30,8 @@ export function useAppParams(): [AppParams, (patch: Partial<AppParams>) => void]
     farm: num("farm"),
     chat: num("chat"),
     chc: num("chc"),
+    qf: sp.get("qf") === "all" ? "all" : sp.get("qf") === "booked" ? "booked" : "unbooked",
+    q: sp.get("q") ?? "",
   };
   const set = useCallback(
     (patch: Partial<AppParams>) => {
@@ -40,6 +45,8 @@ export function useAppParams(): [AppParams, (patch: Partial<AppParams>) => void]
           if ("farm" in patch) put("farm", patch.farm === null || patch.farm === undefined ? null : String(patch.farm));
           if ("chat" in patch) put("chat", patch.chat === null || patch.chat === undefined ? null : String(patch.chat));
           if ("chc" in patch) put("chc", patch.chc === null || patch.chc === undefined ? null : String(patch.chc));
+          if ("qf" in patch) put("qf", !patch.qf || patch.qf === "unbooked" ? null : patch.qf);
+          if ("q" in patch) put("q", patch.q ? patch.q : null);
           return next;
         },
         { replace: true },
