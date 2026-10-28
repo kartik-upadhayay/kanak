@@ -9,6 +9,8 @@ export interface OfferInput {
   acres: number;
   harvested: Date;
   sowBy: Date;
+  /** The day the message goes out; a sowing date already behind it is not quoted back to the farmer. */
+  today: Date;
   state: StateCode;
   chc: string;
   buyerNear: boolean;
@@ -18,10 +20,11 @@ export type Choice = "sell" | "seeder" | "later";
 
 export function offer(i: OfferInput, lang: Lang): string {
   const incentive = fmtNum(i.acres * HR_INCENTIVE_PER_ACRE, lang);
+  const late = i.sowBy.getTime() < i.today.getTime();
   if (lang === "hi") {
     return [
       `नमस्ते ${i.firstName} जी, कनक से संदेश।`,
-      `आपके ${i.acres} एकड़ धान की कटाई ${fmtDate(i.harvested, lang)} को हुई। गेहूं की बुवाई ${fmtDate(i.sowBy, lang)} तक करनी है।`,
+      `आपके ${i.acres} एकड़ धान की कटाई ${fmtDate(i.harvested, lang)} को हुई। ${late ? "गेहूं की बुवाई में देर हो रही है, हर हफ़्ते की देरी पैदावार घटाती है।" : `गेहूं की बुवाई ${fmtDate(i.sowBy, lang)} तक करनी है।`}`,
       `पराली जलाने की ज़रूरत नहीं, मशीन हम बुक कर देंगे:`,
       i.buyerNear ? `1  पराली बेचें: बेलर आएगा, पराली Verbio प्लांट जाएगी` : `1  पराली बेचें: अभी पास में ख़रीदार की जगह नहीं, 2 बेहतर रहेगा`,
       `2  सुपर सीडर: पराली मिट्टी में, उसी दिन बुवाई (${i.chc} केंद्र)`,
@@ -31,7 +34,7 @@ export function offer(i: OfferInput, lang: Lang): string {
   }
   return [
     `Hello ${i.firstName} ji, this is Kanak.`,
-    `Your ${i.acres} acres of paddy were cut on ${fmtDate(i.harvested, lang)}. Wheat needs to go in by ${fmtDate(i.sowBy, lang)}.`,
+    `Your ${i.acres} acres of paddy were cut on ${fmtDate(i.harvested, lang)}. ${late ? "Wheat sowing is running late, and every week of delay costs yield." : `Wheat needs to go in by ${fmtDate(i.sowBy, lang)}.`}`,
     `No need to burn the straw. We will book the machine:`,
     i.buyerNear ? `1  Sell the straw: a baler comes, the straw goes to the Verbio plant` : `1  Sell the straw: the buyer has no room nearby right now, 2 is better`,
     `2  Super Seeder: straw goes into the soil, wheat sown the same day (${i.chc} centre)`,

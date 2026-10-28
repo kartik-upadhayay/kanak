@@ -35,8 +35,8 @@ export function NotebookCard({ world, season, fid, style, onMessage, onClose }: 
         </button>
       </header>
       <div className="entry-figure">
-        <span className="entry-big num">{st === FieldStatus.Standing ? "—" : t("card.daysLeft", { n: Math.max(0, left) })}</span>
-        <span className="entry-big-label">{t("card.toSow")}</span>
+        <span className="entry-big num">{st === FieldStatus.Standing ? "—" : t("card.daysLeft", { n: Math.abs(left) })}</span>
+        <span className="entry-big-label">{left < 0 && st !== FieldStatus.Standing ? t("card.lateToSow") : t("card.toSow")}</span>
       </div>
       <dl className="entry-cells notebook">
         <div>

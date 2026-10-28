@@ -38,7 +38,7 @@ export function PhonePanel({ world, season, fid, onClose }: Props) {
   const opening: Msg = {
     from: "kanak",
     text: offer(
-      { firstName: lang === "hi" ? f.owner.firstHi : f.owner.firstEn, acres: f.acres, harvested: dayToDate(f.harvestDay), sowBy: dayToDate(f.sowBy), state: v.state, chc, buyerNear },
+      { firstName: lang === "hi" ? f.owner.firstHi : f.owner.firstEn, acres: f.acres, harvested: dayToDate(f.harvestDay), sowBy: dayToDate(f.sowBy), today: dayToDate(day), state: v.state, chc, buyerNear },
       lang,
     ),
   };
