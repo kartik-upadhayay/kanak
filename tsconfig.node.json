@@ -17,5 +17,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["server", "api", "scripts", "tests", "eval", "data-pipeline", "src/core", "vite.config.ts"]
+  "include": ["server", "api", "scripts", "tests", "eval", "data-pipeline", "src/core", "vite.config.ts"],
+  "exclude": ["tests/e2e"]
 }

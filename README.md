@@ -52,4 +52,4 @@ The API reads `.env.local`; see `.env.example`.
   - `DECISIONS.md`
   - `demo-script.md`
   - `judge-faq.md`
-- **`tests/`:** `npm test`.
+- **`tests/`:** `npm test` (unit, Vitest) and `npm run test:e2e` (the demo's golden path in Chrome, Playwright; needs the dev servers or starts them).

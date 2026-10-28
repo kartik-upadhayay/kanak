@@ -17,3 +17,5 @@ data/firms
 data/s2/qa-*
 data/s2/look-*
 data/s2/explore.png
+test-results
+playwright-report
