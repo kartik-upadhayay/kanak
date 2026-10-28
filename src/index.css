@@ -193,6 +193,7 @@ body { font-size: 15px; }
 .bubble--kanak { align-self: flex-start; background: var(--color-paper-2); box-shadow: 0 0 0 1px var(--color-ink); border-bottom-left-radius: 4px; }
 .bubble--farmer { align-self: flex-end; background: var(--color-accent-soft); box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 55%, var(--color-ink)); border-bottom-right-radius: 4px; }
 .phone-note { align-self: center; display: flex; align-items: center; gap: var(--space-xs); color: var(--color-muted); font-size: var(--text-xs); }
+.phone-meta-line { align-self: flex-end; margin: calc(var(--space-xs) * -1) 0 0; color: var(--color-muted); font-size: var(--text-xs); }
 .phone-quick { display: flex; flex-wrap: wrap; gap: var(--space-xs); padding: var(--space-sm) var(--space-md) 0; }
 .chip-key {
   min-height: 36px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-pill);
@@ -301,6 +302,43 @@ body { font-size: 15px; }
 .limits h2 { font-size: var(--text-xl); margin-bottom: var(--space-sm); }
 .limits li { padding: var(--space-sm) 0; max-width: 90ch; }
 
+/* ---------- verify ---------- */
+.verify-screen { display: grid; grid-template-columns: 380px minmax(0, 1fr); height: 100%; }
+.rail--left { border-left: 0; border-right: var(--rule-hair) solid var(--color-ink); gap: var(--space-md); }
+.verify-pill, .verdict-pill { grid-column: 1; justify-self: start; margin-top: var(--space-2xs); display: inline-flex; min-height: 24px; align-items: center; padding: 0 var(--space-xs); border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 500; background: var(--color-paper-3); }
+.verdict-pill--clean { background: var(--color-green-soft); }
+.verdict-pill--burnt { background: var(--map-burnt); color: var(--color-paper-2); }
+.verdict-pill--unclear { background: var(--color-accent-soft); }
+.verify-main { overflow-y: auto; padding: var(--space-xl); display: grid; gap: var(--space-md); align-content: start; justify-items: center; }
+.record {
+  width: min(880px, 100%); background: var(--color-sheet); border-radius: 3px; padding: var(--space-lg) var(--space-xl) var(--space-xl);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--color-rule);
+  /* Two creases, lit from above: the record was folded in three to be posted. */
+  background-image:
+    linear-gradient(to bottom, transparent calc(33.3% - 1px), color-mix(in oklab, var(--color-ink) 6%, transparent) calc(33.3% - 1px), color-mix(in oklab, var(--color-ink) 6%, transparent) 33.3%, color-mix(in oklab, var(--color-paper-2) 90%, transparent) 33.3%, transparent calc(33.3% + 1px)),
+    linear-gradient(to bottom, transparent calc(66.6% - 1px), color-mix(in oklab, var(--color-ink) 6%, transparent) calc(66.6% - 1px), color-mix(in oklab, var(--color-ink) 6%, transparent) 66.6%, color-mix(in oklab, var(--color-paper-2) 90%, transparent) 66.6%, transparent calc(66.6% + 1px));
+  display: grid; gap: var(--space-lg);
+}
+.record-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-md); border-bottom: 2px solid var(--color-ink); padding-bottom: var(--space-sm); }
+.record-head h1 { font-size: var(--text-2xl); }
+.record-id { color: var(--color-muted); font-size: var(--text-xs); }
+.record-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; }
+.record-facts > div { padding-right: var(--space-md); }
+.record-facts dt { font-size: var(--text-xs); color: var(--color-muted); font-weight: 500; }
+.record-facts dd { margin: var(--space-2xs) 0 0; font-size: var(--text-lg); font-weight: 500; }
+.chips-row { display: flex; gap: var(--space-md); flex-wrap: wrap; }
+.chip-figure { margin: 0; display: grid; gap: var(--space-xs); }
+.chip-frame { position: relative; width: 240px; height: 240px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px var(--color-ink); }
+.chip-frame img { width: 240px; height: 240px; image-rendering: pixelated; }
+.chip-outline { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chip-outline polygon { fill: none; stroke: var(--color-accent); stroke-width: 1.5; }
+.chip-figure figcaption { display: grid; font-size: var(--text-sm); }
+.passes tr.is-dim td { color: var(--color-muted); }
+.stamp { border-top: 2px solid var(--color-ink); padding-top: var(--space-md); display: grid; gap: var(--space-2xs); }
+.stamp-verdict { font-family: var(--font-display); font-weight: 600; font-size: var(--text-2xl); letter-spacing: var(--tracking-display); }
+.stamp--clean .stamp-verdict { color: var(--color-green); }
+.stamp-outcome { font-weight: 500; }
+
 /* ---------- loading ---------- */
 .loading { height: 100%; display: grid; place-content: center; justify-items: center; gap: var(--space-md); color: var(--color-muted); text-align: center; padding: var(--space-xl); }
 .loading h1 { color: var(--color-ink); }
@@ -318,8 +356,21 @@ body { font-size: 15px; }
   .app-main { overflow-y: auto; }
   .phone { top: 0; width: 100%; }
   .queue-main { padding: var(--space-lg) var(--space-md); }
+  .dispatch-screen, .ledger-screen, .verify-screen { grid-template-columns: 1fr; grid-template-rows: auto; height: auto; }
+  .dispatch-screen > .map { height: 62vh; }
+  .job-sheet { position: static; width: auto; max-height: none; margin: var(--space-md); }
+  .dispatch-hint { display: none; }
+  .ledger-main, .verify-main, .how-main { padding: var(--space-lg) var(--space-md); }
+  .rail--left { border-right: 0; border-bottom: var(--rule-hair) solid var(--color-ink); }
+  .loop { grid-template-columns: 1fr 1fr; }
+  .record { padding: var(--space-md); }
+  .record-facts { grid-template-columns: 1fr 1fr; row-gap: var(--space-sm); }
+  .hero-value { font-size: 3rem; }
 }
 @media (max-width: 40rem) {
   .topbar-end { margin-left: 0; width: 100%; justify-content: space-between; }
   .notebook-card { left: 8px !important; right: 8px; width: auto !important; top: auto !important; bottom: 8px; }
+  .loop { grid-template-columns: 1fr; }
+  .loop > li + li { padding-left: 0; border-left: 0; border-top: var(--rule-hair) solid var(--color-rule); }
+  .chip-frame, .chip-frame img { width: 100%; height: auto; aspect-ratio: 1; }
 }

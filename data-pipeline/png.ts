@@ -1,5 +1,27 @@
-// Minimal RGBA PNG encoder for pipeline QA images (no dependency beyond node:zlib).
-import { deflateSync } from "node:zlib";
+// Minimal RGBA PNG encoder and decoder for pipeline images (no dependency beyond node:zlib).
+// The decoder reads what encodePng writes: 8-bit RGBA, filter 0 on every row.
+import { deflateSync, inflateSync } from "node:zlib";
+
+export function decodePng(buf: Buffer): { w: number; h: number; rgba: Uint8Array } {
+  let at = 8;
+  let w = 0;
+  let h = 0;
+  const idat: Buffer[] = [];
+  while (at < buf.length) {
+    const len = buf.readUInt32BE(at);
+    const type = buf.toString("ascii", at + 4, at + 8);
+    const data = buf.subarray(at + 8, at + 8 + len);
+    if (type === "IHDR") {
+      w = data.readUInt32BE(0);
+      h = data.readUInt32BE(4);
+    } else if (type === "IDAT") idat.push(data);
+    at += 12 + len;
+  }
+  const raw = inflateSync(Buffer.concat(idat));
+  const rgba = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) rgba.set(raw.subarray(y * (w * 4 + 1) + 1, (y + 1) * (w * 4 + 1)), y * w * 4);
+  return { w, h, rgba };
+}
 
 const CRC = new Uint32Array(256).map((_, n) => {
   let c = n;

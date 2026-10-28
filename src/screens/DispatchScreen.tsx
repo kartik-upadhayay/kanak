@@ -175,9 +175,7 @@ export function DispatchScreen({ sim }: { sim: Sim }) {
                     return (
                       <tr key={j.fid}>
                         <td className="num">{j.machine}</td>
-                        <td className="num">
-                          {fmtClock(j.start)}–{fmtClock(j.end)}
-                        </td>
+                        <td className="num">{t("d.timeRange", { a: fmtClock(j.start), b: fmtClock(j.end) })}</td>
                         <td>
                           {nameIn(f.owner, p.lang)}
                           <span className="muted">, {world.villages[f.village]!.name}</span>

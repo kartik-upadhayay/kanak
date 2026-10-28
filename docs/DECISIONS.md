@@ -57,3 +57,42 @@ These are open to his override.
 - sloplint static tier: 0 FAIL, 0 REFLEX, 0 WARN across 10 files.
 - The render tier has not run, because puppeteer-core is not installed.
 - The skill's files came with Windows line endings, which broke its header parser; they were converted to LF.
+
+## 28 Oct 2026 (later): real data in, and what it showed
+
+**NASA FIRMS key received.**
+- VIIRS detections fetched for the belt (73.8–77.6 E, 28.8–32.6 N), 25 Sep–30 Nov of 2020–2025, plus 2026 to date. Archive data for past seasons, near-real-time for 2026.
+- Thinned to one detection per 375 m pixel per day. The belt totals (168k in 2020, 182k in 2021, then 29k in 2025) follow the official decline.
+- Official state counts (Punjab 5,114 in 2025) are lower because CREAMS counts differently. Never quote our counts as "official fires".
+
+**The window stays.**
+- It ranks 195 of 775 same-size border windows by 2024–25 detections: 1,329 against a median of 579.
+- The top windows are wholly inside Punjab, so this window is the strongest one that also crosses the state line.
+
+**The 72-hour model is modest, and that is how it gets pitched.**
+- Logistic regression on 2 km cells, trained on 2021–24 and tested on 2025.
+- Top-5% recall: 28.4%, against 27.4% for "fires in the last 3 days", 17.6% for "same days in past seasons" and 10.7% for "past totals". AUC is 0.795.
+- The pitch line is "5.7× better than random at the same effort", not "AI predicts fires". Inside the window the past-totals baseline does better on 2025's few fires (324); the Ledger says so.
+
+**Sentinel-2 burn scars.**
+- The first rule (an NBR drop to ≤ 0.03 with dark NIR) mistook ploughed fields for burns: 81,000 "burnt" acres on 2 Nov alone.
+- Probing VIIRS-confirmed burns against collapses with no fire nearby separated them clearly:
+  - burns: NIR 0.09, NBR −0.27, flat SWIR (SWIR1 − SWIR2 ≈ 0.01)
+  - ploughed or watered soil: NIR 0.23, NBR −0.04, SWIR gap 0.04
+- The rule is now drop ≥ 0.15, NBR ≤ −0.10, NIR ≤ 0.16 and SWIR gap ≤ 0.03 (`src/core/verify/rules.ts`).
+- 2 Nov still adds about 27,000 acres after an 8-day cloud gap. Crops show green fields turning to dark-maroon scars, VIIRS saw 128 detections in those days, and VIIRS misses evening burns. So I read it as the real late-October peak.
+- Earth Search flags `boa_offset_applied`. Applying the −0.1 offset again makes dark pixels negative, so the reader skips it.
+
+**The seasons are grounded on that truth.**
+- Each farm takes its real harvest day, and burns if 35% or more of its land scarred.
+- "Without Kanak" therefore is 2025 as the satellite saw it.
+- "With Kanak" replays the season. A real burner is saved only if Kanak's message (85% reach, 75% accept) or call (25 calls per centre per day, chosen by Kanak's own priority, 50% accept) gets them a machine before the real burn day.
+- Where the cut and the burn fall between two looks, the cut is placed midway.
+
+**Emission factors** vary widely between studies. The Ledger uses 1,460 kg CO₂ and 8.3 kg PM2.5 per tonne of straw and labels both rows as estimates.
+
+**New screens.**
+- Dispatch: one sector per machine, so routes stay compact.
+- Ledger: chart colours validated with the dataviz script. The green/ochre pair passes CVD; its contrast WARN is covered by end labels and the table.
+- How it works.
+- Verify: real Sentinel-2 checks, with verdicts that follow the season clock.

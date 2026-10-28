@@ -14,3 +14,6 @@ data/firms/raw
 data/s2/checkpoint-*
 data/s2/cache
 data/firms
+data/s2/qa-*
+data/s2/look-*
+data/s2/explore.png

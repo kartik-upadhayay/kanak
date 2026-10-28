@@ -16,6 +16,7 @@ const ROWS: { what: StringKey; status: "real" | "sim" | "measured"; source: stri
   { what: "h.r.fires", status: "real", source: "NASA FIRMS, VIIRS S-NPP / NOAA-20 / NOAA-21", href: "https://firms.modaps.eosdis.nasa.gov/" },
   { what: "h.r.weather", status: "real", source: "Open-Meteo historical weather (ERA5)", href: "https://open-meteo.com/" },
   { what: "h.r.s2", status: "real", source: "Copernicus Sentinel-2 L2A via Earth Search", href: "https://earth-search.aws.element84.com/v1" },
+  { what: "h.r.truth", status: "measured", source: "data/s2/scan-2025.json" },
   { what: "h.r.buyer", status: "real", source: "Tribune, Renewable Watch", href: "https://renewablewatch.in/2024/01/30/taking-action-cbg-helps-address-the-issue-of-stubble-burning-in-punjab/" },
   { what: "h.r.model", status: "measured", source: "eval/backtest.md" },
   { what: "h.r.farms", status: "sim", source: "src/core/world" },

@@ -137,6 +137,34 @@ async function readBandOnce(href: string, grid: Grid, into: Float32Array, scale:
   return filled;
 }
 
+/**
+ * True-colour crop from a scene's 10 m "visual" COG: a box of w × h pixels at 10 m whose top-left corner is
+ * (x0, y1) in UTM 43 N. Returns RGBA with alpha 0 where the scene has no data.
+ */
+export async function readVisual(href: string, x0: number, y1: number, w: number, h: number): Promise<Uint8ClampedArray> {
+  const out = new Uint8ClampedArray(w * h * 4);
+  const tiff = await fromUrl(href, { allowFullFile: false });
+  const img = await tiff.getImage();
+  const [ox, oy] = img.getOrigin() as [number, number];
+  const [rx] = img.getResolution() as [number, number];
+  const c0 = Math.round((x0 - ox) / rx);
+  const r0 = Math.round((oy - y1) / rx);
+  const window = [Math.max(0, c0), Math.max(0, r0), Math.min(img.getWidth(), c0 + w), Math.min(img.getHeight(), r0 + h)];
+  if (window[2]! <= window[0]! || window[3]! <= window[1]!) return out;
+  const bands = (await img.readRasters({ window, samples: [0, 1, 2] })) as unknown as ArrayLike<number>[];
+  const ww = window[2]! - window[0]!;
+  for (let r = window[1]!; r < window[3]!; r++)
+    for (let c = window[0]!; c < window[2]!; c++) {
+      const k = (r - window[1]!) * ww + (c - window[0]!);
+      const R = bands[0]![k]!;
+      const G = bands[1]![k]!;
+      const B = bands[2]![k]!;
+      if (!R && !G && !B) continue;
+      out.set([R, G, B, 255], ((r - r0) * w + (c - c0)) * 4);
+    }
+  return out;
+}
+
 /** Scene classification classes that are a clear look at the ground: vegetation, bare soil, water, unclassified. */
 export const CLEAR_SCL = new Set([4, 5, 6, 7]);
 
