@@ -71,7 +71,7 @@ function Record({ check, sim }: { check: Check; sim: Sim }) {
   const { world } = sim;
   const f = world.farms[check.fid]!;
   const v = world.villages[f.village]!;
-  const looks = check.looks.filter((l) => l.day <= day);
+  const looks = useMemo(() => check.looks.filter((l) => l.day <= day), [check, day]);
   const result = day < check.from ? null : verdict(looks, check.from + 1);
   const since = looks.filter((l) => l.day > check.from);
   const before = [...check.looks].reverse().find((l) => l.day <= check.from && check.chips[l.date]);

@@ -52,13 +52,13 @@ const k = FEATURES.length;
 const mean = Array.from({ length: k }, (_, j) => X.reduce((s, x) => s + x[j]!, 0) / X.length);
 const std = Array.from({ length: k }, (_, j) => Math.sqrt(X.reduce((s, x) => s + (x[j]! - mean[j]!) ** 2, 0) / X.length) || 1);
 const Z = X.map((x) => x.map((v, j) => (v - mean[j]!) / std[j]!));
-const w = new Array<number>(k).fill(0);
+const w = Array.from({ length: k }, () => 0);
 let b = 0;
-const m1 = new Array<number>(k + 1).fill(0);
-const m2 = new Array<number>(k + 1).fill(0);
+const m1 = Array.from({ length: k + 1 }, () => 0);
+const m2 = Array.from({ length: k + 1 }, () => 0);
 const totalW = Wt.reduce((a, v) => a + v, 0);
 for (let it = 1; it <= 400; it++) {
-  const g = new Array<number>(k + 1).fill(0);
+  const g = Array.from({ length: k + 1 }, () => 0);
   for (let i = 0; i < Z.length; i++) {
     let z = b;
     for (let j = 0; j < k; j++) z += w[j]! * Z[i]![j]!;

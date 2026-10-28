@@ -161,7 +161,7 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025, 
   // Real history: rank villages by VIIRS detections per acre over the three seasons before the replay
   // (2022–24) and spread propensity over 0.12–0.78 by rank, so the most fire-prone villages burn most often.
   if (real) {
-    const acresOf = new Array<number>(villages.length).fill(0);
+    const acresOf = Array.from({ length: villages.length }, () => 0);
     for (const v of kv) acresOf[v]!++;
     const past = [2022, 2023, 2024].map((s) => real.seasons.indexOf(s)).filter((i) => i >= 0);
     const rate = villages.map((v) => (v.fires ? past.reduce((s, i) => s + v.fires![i]!, 0) / Math.max(acresOf[v.idx]!, 50) : 0));
@@ -222,7 +222,7 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025, 
     }
     v.chc = best;
   }
-  const acresByChc = new Array<number>(chcs.length).fill(0);
+  const acresByChc = Array.from({ length: chcs.length }, () => 0);
   for (const f of farms) acresByChc[villages[f.village]!.chc]! += f.acres;
   for (const c of chcs) {
     // Enough machine-days to clear the cluster in about 20 working days if nothing is wasted.

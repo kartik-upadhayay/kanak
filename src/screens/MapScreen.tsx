@@ -10,6 +10,7 @@ import { FieldStatus } from "../core/sim/season.ts";
 import { fmtNum, type StringKey } from "../core/i18n/strings.ts";
 import { nameIn, statusArray } from "../lib/derive.ts";
 import { project } from "../core/geo/window.ts";
+import type { Choice } from "../core/messages/templates.ts";
 import { useAppParams, useT } from "../lib/params.ts";
 import type { Sim } from "../lib/world.tsx";
 
@@ -22,6 +23,8 @@ export function MapScreen({ sim }: { sim: Sim }) {
   const { world } = sim;
   // A farm named in the URL (from the queue, or a shared link) opens centred.
   const [focus, setFocus] = useState(p.farm !== null ? { farm: p.farm, key: 0 } : null);
+  // "Book machine" opens the thread with the farmer's choice already made.
+  const [preset, setPreset] = useState<Choice | null>(null);
   const season = p.policy === "kanak" ? sim.kanak : sim.statusQuo;
   const other = p.policy === "kanak" ? sim.statusQuo : sim.kanak;
   const status = useMemo(() => statusArray(world, season, p.day), [world, season, p.day]);
@@ -90,7 +93,14 @@ export function MapScreen({ sim }: { sim: Sim }) {
               season={season}
               fid={p.farm}
               style={{ left, top: Math.max(16, top), width: CARD_W }}
-              onMessage={() => set({ chat: p.farm })}
+              onMessage={() => {
+                setPreset(null);
+                set({ chat: p.farm });
+              }}
+              onBook={() => {
+                setPreset("seeder");
+                set({ chat: p.farm });
+              }}
               onClose={() => set({ farm: null, chat: null })}
             />
           );
@@ -175,7 +185,7 @@ export function MapScreen({ sim }: { sim: Sim }) {
         <p className="honest">{t("honest")}</p>
       </aside>
 
-      {p.chat !== null && world.farms[p.chat] && <PhonePanel world={world} season={season} fid={p.chat} onClose={() => set({ chat: null })} />}
+      {p.chat !== null && world.farms[p.chat] && <PhonePanel world={world} season={season} fid={p.chat} preset={preset} onClose={() => set({ chat: null })} />}
     </div>
   );
 }

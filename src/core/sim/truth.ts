@@ -59,6 +59,7 @@ export function applyTruth(world: World, truth: FarmTruth) {
     if (h === -99) continue;
     // The season starts on 1 Oct (day 0); a late-September cut counts as day 0.
     f.harvestDay = Math.max(0, h);
-    f.sowBy = Math.min(f.harvestDay + gap, 48);
+    // Nobody plans to sow before the cut, however late the cut: at least the next day, at most 18 Nov.
+    f.sowBy = Math.max(f.harvestDay + 1, Math.min(f.harvestDay + gap, 48));
   }
 }

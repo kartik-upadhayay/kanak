@@ -96,3 +96,14 @@ These are open to his override.
 - Ledger: chart colours validated with the dataviz script. The green/ochre pair passes CVD; its contrast WARN is covered by end labels and the table.
 - How it works.
 - Verify: real Sentinel-2 checks, with verdicts that follow the season clock.
+
+## 28 Oct 2026 (evening): grounding, kit and clean-up
+
+- **Burn rule tightened** after November crops showed ploughed brown soil passing the first three tests: a SWIR1 ceiling of 0.19 was added (char is dark across the whole infrared; soil stays bright in SWIR1). Window result: 27,947 scar acres of 145,340 harvested; 280 of 321 VIIRS fires have a scar within 190 m.
+- **Grounded seasons.** Without Kanak is 2025 as Sentinel-2 saw it (28,345 acres burnt by farm count). With Kanak, a real burner is saved only if a message or a priority-ranked call gets a machine there before the real burn day: 13,996 acres burnt, 14,349 reached first. Machines are never the bottleneck in this window; the saving comes from reach, so the reach assumptions (85 % / 75 % / 25 calls a day / 50 %) are stated wherever the number appears.
+- **Reply reader** evaluated on 40 replies: 39/40 choices, 11/11 days, median 1.1 s (Gemini); the keyword parser scores 30/40 offline. Gemini's free tier allows about 15 requests a minute, so the eval runs at a 4.5 s pace.
+- **Verify screen** shows nine real field checks with true-colour chips; the verdict follows the season clock and never guesses through cloud.
+- **Kit built** in `Startup/submission/Kanak`: 4-page PDF, 9-slide deck with notes, 55.2 s video, with sources and a README in `_src`.
+- **Book machine** now opens the farmer's thread with the Super Seeder already chosen; the card itself stays as the replay computed it.
+- **Vercel files** (`api/index.ts`, `vercel.json`) are prepared; nothing is deployed until Kartik says so.
+- Phone-width overflow on Ledger and How fixed (content grids sized to their widest child); the chart drops end labels under 560 px.

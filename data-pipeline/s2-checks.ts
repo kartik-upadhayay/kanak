@@ -129,7 +129,7 @@ for (const p of picks) {
   const decisive = verdict(p.looks, p.from + 1).decisive;
   const chipDays = [before, ...decisive].filter((l) => l !== undefined).map((l) => l!.date);
   const chips: Record<string, string> = {};
-  for (const date of [...new Set(chipDays)]) {
+  for (const date of new Set(chipDays)) {
     for (const s of all.filter((x) => x.date === date)) {
       const rgba = await readVisual(s.hrefs.visual, x0, y1, CHIP, CHIP);
       const filled = rgba.reduce((acc, v, i) => acc + (i % 4 === 3 && v ? 1 : 0), 0);

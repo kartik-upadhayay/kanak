@@ -14,12 +14,14 @@ interface Props {
   world: World;
   season: Season;
   fid: number;
+  /** A choice already made for the farmer (the Book machine key), shown as their first reply. */
+  preset?: Choice | null;
   onClose: () => void;
 }
 
 type Msg = { from: "kanak" | "farmer" | "note" | "meta"; text: string };
 
-export function PhonePanel({ world, season, fid, onClose }: Props) {
+export function PhonePanel({ world, season, fid, preset = null, onClose }: Props) {
   const t = useT();
   const [{ day, lang: uiLang }] = useAppParams();
   const [lang, setLang] = useState<Lang>("hi");
@@ -43,7 +45,6 @@ export function PhonePanel({ world, season, fid, onClose }: Props) {
     ),
   };
 
-  useEffect(() => setReplies([]), [fid, lang]);
   useEffect(() => {
     body.current?.scrollTo({ top: body.current.scrollHeight });
   }, [replies]);
@@ -68,6 +69,12 @@ export function PhonePanel({ world, season, fid, onClose }: Props) {
   };
 
   const answer = (text: string, choice: Choice | null) => setReplies((r) => [...r, { from: "farmer", text }, ...followUp(choice)]);
+
+  // A fresh thread for each farmer and language; a preset choice starts it already answered.
+  useEffect(() => {
+    const q = preset ? quick.find((x) => x.choice === preset) : undefined;
+    setReplies(q ? [{ from: "farmer", text: q.label }, ...followUp(q.choice)] : []);
+  }, [fid, lang, preset]);
 
   // Typed replies go to the language model through the API; without it, the keyword parser reads them.
   const answerTyped = async (text: string) => {

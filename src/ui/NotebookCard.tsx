@@ -12,10 +12,12 @@ interface Props {
   fid: number;
   style?: React.CSSProperties;
   onMessage: () => void;
+  /** Opens the farmer's thread with the Super Seeder already chosen, as a field officer booking on their behalf. */
+  onBook: () => void;
   onClose: () => void;
 }
 
-export function NotebookCard({ world, season, fid, style, onMessage, onClose }: Props) {
+export function NotebookCard({ world, season, fid, style, onMessage, onBook, onClose }: Props) {
   const t = useT();
   const [{ day, lang }] = useAppParams();
   const f = world.farms[fid]!;
@@ -80,7 +82,7 @@ export function NotebookCard({ world, season, fid, style, onMessage, onClose }: 
         <button className="key key--primary" onClick={onMessage}>
           {t("act.message")}
         </button>
-        <button className="key" disabled={!canAct}>
+        <button className="key" disabled={!canAct} onClick={onBook}>
           {t("act.book")}
         </button>
       </footer>

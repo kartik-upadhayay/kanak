@@ -251,7 +251,7 @@ body { font-size: 15px; }
 
 /* ---------- ledger ---------- */
 .ledger-screen { display: grid; grid-template-columns: minmax(0, 1fr) 380px; height: 100%; }
-.ledger-main { overflow-y: auto; padding: var(--space-xl) var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-lg); align-content: start; }
+.ledger-main { overflow-y: auto; padding: var(--space-xl) var(--space-xl) var(--space-2xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-lg); align-content: start; }
 .hero-figure { display: flex; align-items: baseline; gap: var(--space-md); flex-wrap: wrap; border-top: 2px solid var(--color-ink); padding-top: var(--space-md); }
 .hero-value { font-family: var(--font-display); font-weight: 600; font-size: 4rem; line-height: 1; letter-spacing: var(--tracking-display); }
 .hero-label { font-weight: 500; max-width: 36ch; }
@@ -286,7 +286,7 @@ body { font-size: 15px; }
 
 /* ---------- how it works ---------- */
 .how-screen { height: 100%; overflow-y: auto; }
-.how-main { max-width: 1200px; margin-inline: auto; padding: var(--space-xl) var(--space-xl) var(--space-2xl); display: grid; gap: var(--space-xl); }
+.how-main { max-width: 1200px; margin-inline: auto; padding: var(--space-xl) var(--space-xl) var(--space-2xl); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 .loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid var(--color-ink); }
 .loop > li { padding: var(--space-md) var(--space-md) var(--space-lg) 0; display: grid; gap: var(--space-xs); align-content: start; }
 .loop > li + li { padding-left: var(--space-md); border-left: var(--rule-hair) solid var(--color-rule); }
@@ -361,6 +361,7 @@ body { font-size: 15px; }
   .job-sheet { position: static; width: auto; max-height: none; margin: var(--space-md); }
   .dispatch-hint { display: none; }
   .ledger-main, .verify-main, .how-main { padding: var(--space-lg) var(--space-md); }
+  .ledger-main .sheet, .how-main .sheet, .record { overflow-x: auto; }
   .rail--left { border-right: 0; border-bottom: var(--rule-hair) solid var(--color-ink); }
   .loop { grid-template-columns: 1fr 1fr; }
   .record { padding: var(--space-md); }

@@ -33,14 +33,17 @@ export function LineChart({ title, series, xLabel, xTicks, marker, format, heigh
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState<number | null>(null);
   useLayoutEffect(() => {
-    const ro = new ResizeObserver(([e]) => setWidth(Math.max(320, Math.round(e!.contentRect.width))));
+    const ro = new ResizeObserver(([e]) => setWidth(Math.max(260, Math.round(e!.contentRect.width))));
     ro.observe(wrap.current!);
     return () => ro.disconnect();
   }, []);
 
   const n = series[0]?.values.length ?? 0;
   const max = niceMax(Math.max(...series.flatMap((s) => s.values)));
-  const iw = width - PAD.left - PAD.right;
+  // On a phone there is no room for end labels; the legend and the tooltip carry the series instead.
+  const narrow = width < 560;
+  const padRight = narrow ? 24 : PAD.right;
+  const iw = width - PAD.left - padRight;
   const ih = height - PAD.top - PAD.bottom;
   const x = (i: number) => PAD.left + (i / Math.max(1, n - 1)) * iw;
   const y = (v: number) => PAD.top + ih - (v / max) * ih;
@@ -110,7 +113,7 @@ export function LineChart({ title, series, xLabel, xTicks, marker, format, heigh
         {series.map((s) => (
           <circle key={s.key} cx={x(last)} cy={y(s.values[last] ?? 0)} r={4.5} fill={s.color} className="chart-dot" />
         ))}
-        {ends.map(({ s, y: ly }) => (
+        {!narrow && ends.map(({ s, y: ly }) => (
           <g key={s.key}>
             <line x1={x(last) + 10} x2={x(last) + 22} y1={ly} y2={ly} stroke={s.color} strokeWidth={2} />
             <text x={x(last) + 28} y={ly - 6} className="chart-end-value">
@@ -126,7 +129,7 @@ export function LineChart({ title, series, xLabel, xTicks, marker, format, heigh
         )}
       </svg>
       {hover !== null && (
-        <div className="chart-tip" style={{ left: Math.min(x(hover) + 12, width - 200), top: PAD.top }} role="status">
+        <div className="chart-tip" style={{ left: Math.max(0, Math.min(x(hover) + 12, width - 200)), top: PAD.top }} role="status">
           <p className="chart-tip-date">{xLabel(hover)}</p>
           {series.map((s) => (
             <p key={s.key} className="chart-tip-row">

@@ -64,7 +64,7 @@ describe("the season", () => {
   it("never sends a centre more acres in a day than its machines can clear", () => {
     for (const s of [kanak, sq]) {
       for (let d = 0; d < SEASON_DAYS; d++) {
-        const used = new Array<number>(world.chcs.length).fill(0);
+        const used = Array.from({ length: world.chcs.length }, () => 0);
         for (const f of world.farms) if (s.cleared[f.id] === d) used[world.villages[f.village]!.chc]! += f.acres;
         world.chcs.forEach((c, i) => expect(used[i]!).toBeLessThanOrEqual(c.capacity));
       }
