@@ -2,7 +2,7 @@
 // grid of killas (one acre each, five by five to a murabba), rotated a little, clipped to the area that is
 // nearer to it than to any other village, and kept off village cores, rivers, canals and main roads.
 // Farms, owners, harvest dates and machine centres on top of that grid are simulated and seeded.
-import { project, WINDOW_SIZE_M } from "../geo/window.ts";
+import { project, unproject, WINDOW_SIZE_M } from "../geo/window.ts";
 import { between, clamp, hashSeed, intBetween, normal, pick, rng } from "./rng.ts";
 import { ownerName } from "./names.ts";
 import {
@@ -16,6 +16,7 @@ import {
   type OsmWindow,
   type Pt,
   type Village,
+  type WindowData,
   type World,
 } from "./types.ts";
 
@@ -27,7 +28,7 @@ const PITCH_V = 5 * KILLA_H + MURABBA_GAP;
 const WATER_HALF: Record<string, number> = { river: 45, canal: 14, drain: 8, stream: 8 };
 const ROAD_HALF: Record<string, number> = { trunk: 14, primary: 10, secondary: 8, tertiary: 5 };
 
-export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025): World {
+export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025, real: WindowData | null = null): World {
   const [width, height] = WINDOW_SIZE_M;
   const r = rng(seed);
   const proj = (pts: Pt[]): Pt[] => pts.map(([lon, lat]) => project(lon, lat));
@@ -38,8 +39,10 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025):
   const border: Line[] = osm.border.map((w) => ({ kind: "state", name: null, pts: proj(w.coords) }));
   const abadi: Pt[][] = osm.abadi.map((a) => proj(a.coords));
 
-  // Villages, with a regional pattern in burn propensity so neighbours resemble each other.
+  // Villages. Without real data, burn propensity gets a regional pattern so neighbours resemble each other;
+  // with it, propensity is re-ranked from VIIRS history once the village areas are known (below).
   const phase = between(r, 0, Math.PI * 2);
+  const realFires = new Map(real?.villages.map((v) => [v.osmId, v.fires]) ?? []);
   const villages: Village[] = osm.villages.map((v, idx) => {
     const [x, y] = project(v.lon, v.lat);
     const vr = rng(hashSeed(seed, v.id));
@@ -54,6 +57,7 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025):
       y,
       angle: between(vr, -0.24, 0.24),
       propensity: clamp(0.4 + regional + normal(vr, 0, 0.12), 0.08, 0.85),
+      fires: realFires.get(v.id) ?? null,
       coreR: v.place === "town" ? 450 : v.place === "hamlet" ? 110 : 210,
       chc: -1,
     };
@@ -154,6 +158,19 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025):
     }
   }
 
+  // Real history: rank villages by VIIRS detections per acre over the three seasons before the replay
+  // (2022–24) and spread propensity over 0.12–0.78 by rank, so the most fire-prone villages burn most often.
+  if (real) {
+    const acresOf = new Array<number>(villages.length).fill(0);
+    for (const v of kv) acresOf[v]!++;
+    const past = [2022, 2023, 2024].map((s) => real.seasons.indexOf(s)).filter((i) => i >= 0);
+    const rate = villages.map((v) => (v.fires ? past.reduce((s, i) => s + v.fires![i]!, 0) / Math.max(acresOf[v.idx]!, 50) : 0));
+    const order = villages.map((v) => v.idx).sort((a, b) => rate[a]! - rate[b]! || a - b);
+    order.forEach((vi, rank) => {
+      villages[vi]!.propensity = 0.12 + (0.66 * rank) / Math.max(1, order.length - 1);
+    });
+  }
+
   // Farms: runs of killas along the plough order; median holding about 2.2 acres (0.9 ha).
   const villageHarvestMean = villages.map((v) => normal(rng(hashSeed(seed, "harvest", v.osmId)), 24, 3));
   const farmOf = new Int32Array(cx.length).fill(-1);
@@ -220,6 +237,26 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025):
     return { ...b, x, y };
   });
 
+  // Each farm's 2 km cell in the model's risk grid.
+  const riskCellOfFarm = new Int16Array(farms.length).fill(-1);
+  if (real) {
+    const cells = real.risk.cells;
+    for (const f of farms) {
+      const k = f.killas[0]!;
+      const [lon, lat] = unproject(cx[k]!, cy[k]!);
+      let best = -1;
+      let bd = Infinity;
+      cells.forEach(([clon, clat], i) => {
+        const d = (clon - lon) ** 2 + (clat - lat) ** 2;
+        if (d < bd) {
+          bd = d;
+          best = i;
+        }
+      });
+      riskCellOfFarm[f.id] = best;
+    }
+  }
+
   return {
     width,
     height,
@@ -229,6 +266,8 @@ export function buildWorld(osm: OsmWindow, buyerData: BuyerData[], seed = 2025):
     chcs,
     buyers,
     layers: { water, roads, rail, border, abadi, cores },
+    real,
+    riskCellOfFarm,
   };
 }
 

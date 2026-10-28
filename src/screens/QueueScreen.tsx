@@ -108,8 +108,8 @@ export function QueueScreen({ sim }: { sim: Sim }) {
                       <td className="num">{f.sowBy - p.day}</td>
                       <td className="num">
                         <span className="risk-cell">
-                          <span className="risk-bar" style={{ width: `${Math.round(r.p * 100)}%` }} aria-hidden />
-                          {Math.round(r.p * 100)}%
+                          <span className="risk-bar" style={{ width: `${Math.round(r.priority * 48)}px` }} aria-hidden />
+                          {Math.round(r.priority * 100)}
                         </span>
                       </td>
                       <td>

@@ -11,6 +11,10 @@ interface Props {
   onPick: (farm: number | null) => void;
   /** Bump `key` to centre the map on this farm, zoomed in far enough to see its plots. */
   focus?: { farm: number; key: number } | null;
+  /** Bump `key` to centre on a point at a scale (pixels per metre). */
+  focusAt?: { x: number; y: number; scale: number; key: number } | null;
+  /** Gets first look at a click, in world metres; return true to stop the farm pick. */
+  onClickWorld?: (x: number, y: number, metresPerPixel: number) => boolean;
   /** Re-rendered whenever the view moves, with a projector from world metres to map pixels. */
   children?: (project: (x: number, y: number) => [number, number], view: View) => ReactNode;
 }
@@ -18,7 +22,7 @@ interface Props {
 const MIN_SCALE = 0.012;
 const MAX_SCALE = 1.2;
 
-export function MapView({ world, statusOfFarm, overlay, onPick, focus, children }: Props) {
+export function MapView({ world, statusOfFarm, overlay, onPick, focus, focusAt, onClickWorld, children }: Props) {
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -95,6 +99,11 @@ export function MapView({ world, statusOfFarm, overlay, onPick, focus, children 
     });
   }, [ready, focus, world]);
 
+  useEffect(() => {
+    if (!ready || !focusAt) return;
+    setView((v) => (v ? { ...v, scale: focusAt.scale, cx: focusAt.x, cy: focusAt.y } : v));
+  }, [ready, focusAt]);
+
   const zoomAt = (sx: number, sy: number, factor: number) =>
     setView((v) => {
       if (!v) return v;
@@ -135,6 +144,7 @@ export function MapView({ world, statusOfFarm, overlay, onPick, focus, children 
     if (!d || d.moved || !view) return;
     const r = canvas.current!.getBoundingClientRect();
     const [wx, wy] = toWorld(view, e.clientX - r.left, e.clientY - r.top);
+    if (onClickWorld?.(wx, wy, 1 / view.scale)) return;
     const k = index.pick(wx, wy);
     onPick(k >= 0 ? world.killa.farm[k]! : null);
   };

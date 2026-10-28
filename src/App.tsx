@@ -3,6 +3,9 @@ import { TopBar } from "./ui/TopBar.tsx";
 import { SimProvider, useSimLoad, type Sim } from "./lib/world.tsx";
 import { MapScreen } from "./screens/MapScreen.tsx";
 import { QueueScreen } from "./screens/QueueScreen.tsx";
+import { DispatchScreen } from "./screens/DispatchScreen.tsx";
+import { LedgerScreen } from "./screens/LedgerScreen.tsx";
+import { HowScreen } from "./screens/HowScreen.tsx";
 import { useT } from "./lib/params.ts";
 import type { StringKey } from "./core/i18n/strings.ts";
 
@@ -29,10 +32,10 @@ function Screens() {
     <Routes>
       <Route path="/" element={<MapScreen sim={sim} />} />
       <Route path="/queue" element={<QueueScreen sim={sim} />} />
-      <Route path="/dispatch" element={<Later k="nav.dispatch" />} />
+      <Route path="/dispatch" element={<DispatchScreen sim={sim} />} />
       <Route path="/verify" element={<Later k="nav.verify" />} />
-      <Route path="/ledger" element={<Later k="nav.ledger" />} />
-      <Route path="/how" element={<Later k="nav.how" />} />
+      <Route path="/ledger" element={<LedgerScreen sim={sim} />} />
+      <Route path="/how" element={<HowScreen />} />
     </Routes>
   );
 }

@@ -14,6 +14,7 @@ export interface AppParams {
   lang: Lang;
   farm: number | null;
   chat: number | null;
+  chc: number | null;
 }
 
 export function useAppParams(): [AppParams, (patch: Partial<AppParams>) => void] {
@@ -25,6 +26,7 @@ export function useAppParams(): [AppParams, (patch: Partial<AppParams>) => void]
     lang: sp.get("lang") === "hi" ? "hi" : "en",
     farm: num("farm"),
     chat: num("chat"),
+    chc: num("chc"),
   };
   const set = useCallback(
     (patch: Partial<AppParams>) => {
@@ -37,6 +39,7 @@ export function useAppParams(): [AppParams, (patch: Partial<AppParams>) => void]
           if ("lang" in patch) put("lang", patch.lang === "hi" ? "hi" : null);
           if ("farm" in patch) put("farm", patch.farm === null || patch.farm === undefined ? null : String(patch.farm));
           if ("chat" in patch) put("chat", patch.chat === null || patch.chat === undefined ? null : String(patch.chat));
+          if ("chc" in patch) put("chc", patch.chc === null || patch.chc === undefined ? null : String(patch.chc));
           return next;
         },
         { replace: true },

@@ -27,6 +27,15 @@ export interface BuyerData {
   designTonnesPerDay: number;
 }
 
+/** data/window.json, as written by data-pipeline/build-window.ts. */
+export interface WindowData {
+  seasons: number[];
+  villages: { osmId: number; fires: number[] }[];
+  /** Per season: [lon, lat, season day, IST hour] for each thinned VIIRS detection in the window. */
+  fires: Record<string, [number, number, number, number][]>;
+  risk: { season: number; cellSize: number; cells: [number, number][]; byDay: number[][] };
+}
+
 export interface Village {
   idx: number;
   osmId: number;
@@ -37,8 +46,10 @@ export interface Village {
   y: number;
   /** Rotation of this village's consolidation grid, radians. */
   angle: number;
-  /** Simulated tendency to burn when time runs out (0–1). Replaced by FIRMS history in phase 1. */
+  /** Tendency to burn when time runs out (0–1), ranked from the village's real VIIRS history when it is given. */
   propensity: number;
+  /** Thinned VIIRS detections in this village's area per season (WindowData.seasons), when real data is loaded. */
+  fires: number[] | null;
   /** Village core drawn when OSM has no residential outline for it (metres). */
   coreR: number;
   chc: number;
@@ -91,6 +102,10 @@ export interface World {
   chcs: Chc[];
   buyers: Buyer[];
   layers: { water: Line[]; roads: Line[]; rail: Line[]; border: Line[]; abadi: Pt[][]; cores: { x: number; y: number; r: number }[] };
+  /** Real fires and model risk for the window, when loaded. */
+  real: WindowData | null;
+  /** For each farm, its 2 km risk cell in real.risk.cells (-1 without real data). */
+  riskCellOfFarm: Int16Array;
 }
 
 /** One killa: 40 × 36 karam (≈ 67 × 60 m, one acre). A murabba is 5 × 5 killas. */

@@ -9,6 +9,7 @@ import { rankQueue, villageRisk, type Reason } from "../core/risk/score.ts";
 import { FieldStatus } from "../core/sim/season.ts";
 import { fmtNum, type StringKey } from "../core/i18n/strings.ts";
 import { nameIn, statusArray } from "../lib/derive.ts";
+import { project } from "../core/geo/window.ts";
 import { useAppParams, useT } from "../lib/params.ts";
 import type { Sim } from "../lib/world.tsx";
 
@@ -28,6 +29,18 @@ export function MapScreen({ sim }: { sim: Sim }) {
   const otherTotals = other.totals[p.day]!;
   const queue = useMemo(() => rankQueue(world, season, p.day).filter((r) => r.reasons.some((x) => x.key === "reason.noBooking")), [world, season, p.day]);
 
+  // Real VIIRS detections in the window over the last three replay days.
+  const realFires = useMemo(
+    () =>
+      (world.real?.fires["2025"] ?? [])
+        .filter(([, , d]) => d <= p.day && d >= p.day - 2)
+        .map(([lon, lat, d]) => {
+          const [x, y] = project(lon, lat);
+          return { x, y, age: p.day - d };
+        }),
+    [world, p.day],
+  );
+
   const overlay: Overlay = useMemo(() => {
     const acres = villageRisk(world, season, p.day);
     const risk = [...acres]
@@ -40,8 +53,9 @@ export function MapScreen({ sim }: { sim: Sim }) {
       risk,
       atRiskLabel: (n) => t("map.atRisk", { n: fmtNum(n, p.lang) }),
       buyerLabel: (name, tpd) => t("map.buyerTag", { name, tpd }),
+      fires: realFires,
     };
-  }, [world, season, p.day, p.farm, p.lang, t]);
+  }, [world, season, p.day, p.farm, p.lang, t, realFires]);
 
   const figures: { key: StringKey; acres: number; status: number }[] = [
     { key: "fig.standing", acres: totals.standing, status: FieldStatus.Standing },
@@ -99,6 +113,13 @@ export function MapScreen({ sim }: { sim: Sim }) {
               </li>
             ))}
           </ul>
+          {world.real && (
+            <p className="fires-line">
+              <span className="fire-dot" aria-hidden />
+              <span>{t("fig.fires")}</span>
+              <span className="num">{realFires.length}</span>
+            </p>
+          )}
           <p className="compare">
             {p.policy === "kanak"
               ? t("fig.compare", { n: fmtNum(otherTotals.burnt, p.lang) })
@@ -140,7 +161,9 @@ export function MapScreen({ sim }: { sim: Sim }) {
                           </span>
                         ))}
                       </span>
-                      <span className="calls-risk num">{Math.round(r.p * 100)}%</span>
+                      <span className="calls-risk num" title={t("card.priority")}>
+                        {Math.round(r.priority * 100)}
+                      </span>
                     </button>
                   </li>
                 );

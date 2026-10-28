@@ -25,4 +25,7 @@
   --map-booked: oklch(80% 0.12 40); --map-cleared: oklch(63% 0.1 148); --map-burnt: oklch(29% 0.012 60);
   --map-abadi: oklch(93% 0.014 85); --map-hatch: oklch(45% 0.012 60);
   --map-road: oklch(34% 0.01 60); --map-lane: oklch(60% 0.014 70);
+  --map-fire: oklch(58% 0.21 30);
+  /* Ledger chart series (validated pair: dataviz validate_palette, light, on paper-2; contrast WARN relieved by end labels + table) */
+  --chart-kanak: oklch(48% 0.11 150); --chart-without: oklch(74% 0.14 70);
 }

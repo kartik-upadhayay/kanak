@@ -65,7 +65,7 @@ export function NotebookCard({ world, season, fid, style, onMessage, onClose }: 
         </div>
         <div>
           <dt>{t("card.risk")}</dt>
-          <dd className="num">{risk ? `${Math.round(risk.p * 100)}%` : "—"}</dd>
+          <dd className="num">{risk && risk.area !== null ? `${Math.round(risk.area * 100)}%` : "—"}</dd>
         </div>
         <div className="span-2">
           <dt>{t("card.plan")}</dt>

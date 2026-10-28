@@ -10,3 +10,7 @@ shots
 
 .env*
 !.env.example
+data/firms/raw
+data/s2/checkpoint-*
+data/s2/cache
+data/firms

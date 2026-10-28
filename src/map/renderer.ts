@@ -32,6 +32,7 @@ export interface Palette {
   hatch: string;
   road: string;
   lane: string;
+  fire: string;
   fontBody: string;
   fontMono: string;
 }
@@ -56,6 +57,7 @@ export function readPalette(el: Element): Palette {
     hatch: v("--map-hatch"),
     road: v("--map-road"),
     lane: v("--map-lane"),
+    fire: v("--map-fire"),
     fontBody: v("--font-body"),
     fontMono: v("--font-outlier"),
   };
@@ -175,6 +177,11 @@ export interface Overlay {
   risk: { village: number; acres: number }[];
   atRiskLabel: (acres: number) => string;
   buyerLabel: (name: string, tpd: number) => string;
+  /** Real VIIRS detections to mark: world metres and age in days (0 = today). */
+  fires: { x: number; y: number; age: number }[];
+  /** Machine routes for the day, centre first; `active` ones are the open centre's. */
+  routes?: { pts: [number, number][]; active: boolean }[];
+  selectedChc?: number | null;
 }
 
 type Box = [number, number, number, number];
@@ -350,20 +357,67 @@ export function drawMap(
     if (sw >= 700) placeTag(px + r * 0.72 + 4, py - r * 0.72 - 4, ov.atRiskLabel(acres), false, px - r * 0.72 - 4);
   }
 
+  // Real VIIRS detections: a disc the size of the 375 m pixel once zoomed in, older ones fainter.
+  for (const f of ov.fires) {
+    const [px, py] = toScreen(view, f.x, f.y);
+    const r = Math.max(4, 187 * scale);
+    const footprint = r > 8;
+    const alpha = f.age === 0 ? 1 : f.age === 1 ? 0.6 : 0.35;
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fillStyle = pal.fire;
+    ctx.globalAlpha = footprint ? alpha * 0.22 : alpha;
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = footprint ? 2 : 1.5;
+    ctx.strokeStyle = footprint ? pal.fire : pal.paper2;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
   // Village names, set like a surveyor's: small, sentence case, dropped where they would collide.
   drawVillageNames(ctx, view, world, pal, tags.map((t) => t.box));
+
+  // The day's machine routes: dashed like a surveyor's track, the open centre's in tangerine on top.
+  for (const pass of [false, true]) {
+    for (const r of ov.routes ?? []) {
+      if (r.active !== pass) continue;
+      ctx.beginPath();
+      r.pts.forEach(([x, y], i) => {
+        const [px, py] = toScreen(view, x, y);
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.setLineDash(pass ? [7, 4] : [3, 4]);
+      ctx.lineWidth = pass ? 2.5 : 1;
+      ctx.strokeStyle = pass ? pal.accent : pal.ink2;
+      ctx.globalAlpha = pass ? 1 : 0.55;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+      if (pass) {
+        for (const [x, y] of r.pts.slice(1)) {
+          const [px, py] = toScreen(view, x, y);
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = pal.ink;
+          ctx.fill();
+        }
+      }
+    }
+  }
 
   // Machine centres (triangles) and the straw buyer (diamond).
   for (const c of world.chcs) {
     const [px, py] = toScreen(view, c.x, c.y);
-    const s = 6;
+    const s = ov.selectedChc === c.idx ? 9 : 6;
     ctx.beginPath();
     ctx.moveTo(px, py - s - 6);
     ctx.lineTo(px + s, py + s - 6);
     ctx.lineTo(px - s, py + s - 6);
     ctx.closePath();
-    ctx.fillStyle = pal.ink;
-    ctx.strokeStyle = pal.paper2;
+    ctx.fillStyle = ov.selectedChc === c.idx ? pal.accent : pal.ink;
+    ctx.strokeStyle = ov.selectedChc === c.idx ? pal.ink : pal.paper2;
     ctx.lineWidth = 1.5;
     ctx.fill();
     ctx.stroke();

@@ -17,6 +17,12 @@ export function project(lon: number, lat: number): [number, number] {
   return [x, y];
 }
 
+export function unproject(x: number, y: number): [number, number] {
+  const lon = WINDOW.bbox.west + (x / (R * Math.cos(LAT0)) / Math.PI) * 180;
+  const lat = WINDOW.bbox.south + (y / R / Math.PI) * 180;
+  return [lon, lat];
+}
+
 export const WINDOW_SIZE_M = project(WINDOW.bbox.east, WINDOW.bbox.north);
 
 export function haversineM(a: [number, number], b: [number, number]): number {
