@@ -1,5 +1,7 @@
 # Kanak (कनक)
 
+![Kanak's map of fields at risk of burning, with the farmers to call first](docs/screenshot.jpg)
+
 The government has already built help for paddy straw: subsidised machines at custom hiring centres, Haryana's ₹1,200-an-acre incentive, and straw buyers. Kanak gets that help to each farmer before their wheat-sowing deadline.
 
 How it works:
