@@ -48,8 +48,11 @@ The API reads `.env.local`; see `.env.example`.
 - **`src/screens/`, `src/ui/`:** the six screens.
 - **`server/`:** the Hono API (reply reader, today's fires).
 - **`docs/`:**
-  - `plan.md`
   - `DECISIONS.md`
   - `demo-script.md`
   - `judge-faq.md`
 - **`tests/`:** `npm test` (unit, Vitest) and `npm run test:e2e` (the demo's golden path in Chrome, Playwright; needs the dev servers or starts them).
+
+## Licence
+
+Copyright (c) 2026 Kartik Upadhayay. All rights reserved. This code is public for viewing and evaluation only; see [LICENSE](LICENSE). Please ask before reusing any part of it.

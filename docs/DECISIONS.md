@@ -1,6 +1,6 @@
 # Decisions
 
-Every ruling that shapes Kanak, newest last. The plan is in [plan.md](plan.md).
+Every ruling that shapes Kanak, newest last.
 
 ## 28 Oct 2026: set-up and the first screens
 
